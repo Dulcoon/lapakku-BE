@@ -53,18 +53,18 @@ Route::prefix('v1')->group(function () {
         Route::post('/addresses/{id}/set-default', [\App\Http\Controllers\Api\V1\AddressController::class, 'setDefault']);
 
         // Shipping
-        Route::get('/shipping/cities', [\App\Http\Controllers\Api\V1\ShippingController::class, 'searchCities']);
-        Route::get('/shipping/couriers', [\App\Http\Controllers\Api\V1\ShippingController::class, 'couriers']);
-        Route::post('/shipping/cost', [\App\Http\Controllers\Api\V1\ShippingController::class, 'getShippingCosts']);
-        Route::post('/shipping/tracking', [\App\Http\Controllers\Api\V1\ShippingController::class, 'getTracking']);
+        Route::get('/shipping/cities', [\App\Http\Controllers\Api\V1\ShippingController::class, 'cities']);
+        Route::post('/shipping/cost', [\App\Http\Controllers\Api\V1\ShippingController::class, 'cost']);
 
-        // Checkout & Orders
-        Route::post('/checkout', [\App\Http\Controllers\Api\V1\OrderController::class, 'checkout']);
-        Route::get('/orders', [\App\Http\Controllers\Api\V1\OrderController::class, 'orders']);
+        // Voucher API
+        Route::get('/vouchers', [\App\Http\Controllers\Api\V1\VoucherController::class, 'index']);
+        Route::get('/vouchers/{code}', [\App\Http\Controllers\Api\V1\VoucherController::class, 'show']);
+        Route::post('/vouchers/apply', [\App\Http\Controllers\Api\V1\VoucherController::class, 'apply']);
+
+        // Orders
+        Route::get('/orders', [\App\Http\Controllers\Api\V1\OrderController::class, 'index']);
         Route::get('/orders/{id}', [\App\Http\Controllers\Api\V1\OrderController::class, 'show']);
-
-        // Payment
-        Route::post('/payments/midtrans/token', [\App\Http\Controllers\Api\V1\PaymentController::class, 'getToken']);
+        Route::post('/orders', [\App\Http\Controllers\Api\V1\OrderController::class, 'store']);
 
         // Wishlist
         Route::get('/wishlist', [\App\Http\Controllers\Api\V1\WishlistController::class, 'index']);
@@ -73,11 +73,12 @@ Route::prefix('v1')->group(function () {
         Route::delete('/wishlist/{id}', [\App\Http\Controllers\Api\V1\WishlistController::class, 'destroy']);
         Route::delete('/wishlist/clear', [\App\Http\Controllers\Api\V1\WishlistController::class, 'clear']);
 
-        // Admin Settings
-        Route::get('/admin/settings', [\App\Http\Controllers\Api\V1\SettingController::class, 'index']);
-        Route::put('/admin/settings', [\App\Http\Controllers\Api\V1\SettingController::class, 'update']);
-    });
+        // User Profile
+        Route::get('/profile', [\App\Http\Controllers\Api\V1\ProfileController::class, 'show']);
+        Route::put('/profile', [\App\Http\Controllers\Api\V1\ProfileController::class, 'update']);
 
-    // Public Payment Callback
-    Route::post('/payments/midtrans/callback', [\App\Http\Controllers\Api\V1\PaymentController::class, 'callback']);
+        // Settings
+        Route::get('/settings', [\App\Http\Controllers\Api\V1\SettingController::class, 'index']);
+        Route::put('/settings', [\App\Http\Controllers\Api\V1\SettingController::class, 'update']);
+    });
 });
