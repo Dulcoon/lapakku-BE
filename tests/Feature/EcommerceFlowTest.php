@@ -3,7 +3,8 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 use App\Models\User;
 use App\Models\Category;
@@ -62,13 +63,42 @@ class EcommerceFlowTest extends TestCase
         $this->assertEquals(1, count($response->json('items')));
         $this->assertEquals(2, $response->json('items.0.quantity'));
 
-        // 6. Checkout
+        // 6. Create shipping address (checkout now requires address_id + shipping_option)
+        $user = User::where('email', 'john@example.com')->firstOrFail();
+        $addressId = (string) Str::uuid();
+
+        DB::table('user_addresses')->insert([
+            'id' => $addressId,
+            'user_id' => $user->id,
+            'label' => 'Rumah',
+            'recipient_name' => 'John Doe',
+            'phone' => '08123456789',
+            'address_line' => 'Jl. Contoh No. 1',
+            'province' => 'DKI Jakarta',
+            'city' => 'Jakarta Selatan',
+            'district' => 'Kebayoran Baru',
+            'village' => 'Senayan',
+            'postal_code' => '12190',
+            'is_default' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // 7. Checkout
         $response = $this->withHeaders([
             'Authorization' => 'Bearer ' . $token,
-        ])->postJson('/api/v1/checkout');
+        ])->postJson('/api/v1/checkout', [
+            'address_id' => $addressId,
+            'shipping_option' => [
+                'courier_code' => 'jne',
+                'service' => 'REG',
+                'cost' => 10000,
+                'etd' => '2-3',
+            ],
+        ]);
         $response->assertStatus(200)->assertJsonStructure(['message', 'order_id']);
 
-        // 7. Get Orders
+        // 8. Get Orders
         $response = $this->withHeaders([
             'Authorization' => 'Bearer ' . $token,
         ])->getJson('/api/v1/orders');
