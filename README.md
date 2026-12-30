@@ -1,60 +1,148 @@
-# Lapakku Backend API (Laravel)
+# Lapakku Backend API
 
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+Backend REST API untuk platform e-commerce / marketplace Indonesia, dibangun dengan **Laravel 13** dan **PHP 8.3**.
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+- **Framework**: Laravel 13
+- **Auth**: Laravel Sanctum (Bearer token)
+- **Database**: PostgreSQL
+- **Payment**: Midtrans
+- **Shipping**: RajaOngkir
+- **API Docs**: Scribe
+- **Testing**: Pest
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Modul | Endpoint prefix | Keterangan |
+|---|---|---|
+| Autentikasi | `/api/auth` | Register, login, logout, logout-all, me |
+| Katalog produk | `/api/v1/products` | Produk + varian, atribut, gambar |
+| Kategori | `/api/v1/categories` | Publik (read) + admin CRUD |
+| Banner | `/api/v1/banners` | Banner aktif + admin CRUD & reorder |
+| Keranjang | `/api/v1/cart` | Lihat, tambah, ubah, hapus item |
+| Alamat | `/api/v1/addresses` | CRUD alamat + set default |
+| Pengiriman | `/api/v1/shipping` | Daftar kota & hitung ongkir (RajaOngkir) |
+| Voucher | `/api/v1/vouchers` | List, detail, apply dengan validasi kuota |
+| Wallet & Loyalty | `/api/v1/wallet`, `/api/v1/loyalty-points` | Saldo, top-up, riwayat, poin, redeem |
+| Pesanan | `/api/v1/orders` | List, detail, buat pesanan |
+| Pembayaran | `/api/v1/payments` | Snap token + webhook callback Midtrans |
+| Wishlist | `/api/v1/wishlist` | List, toggle, check, hapus, clear |
+| Profil | `/api/v1/profile` | Lihat & ubah profil |
+| Pengaturan situs | `/api/v1/settings` | Baca & ubah site setting |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Persyaratan
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP >= 8.3 (ekstensi: `pdo_pgsql`, `mbstring`, `openssl`, `curl`, `zip`)
+- Composer
+- PostgreSQL
+- Node.js + NPM (opsional, untuk aset frontend)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalasi
 
 ```bash
-composer require laravel/boost --dev
+# 1. Clone
+git clone https://github.com/Dulcoon/lapakku-BE.git
+cd lapakku-BE
 
-php artisan boost:install
+# 2. Dependency PHP
+composer install
+
+# 3. Environment
+cp .env.example .env
+php artisan key:generate
+
+# 4. Siapkan database di PostgreSQL
+createdb lapakku_be
+
+# 5. Isi kredensial DB di .env (lihat tabel di bawah), lalu migrasi + seed
+php artisan migrate --seed
+
+# 6. Jalankan
+php artisan serve
+# -> http://localhost:8000
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Variabel `.env` yang wajib diisi
 
-## Contributing
+| Variabel | Keterangan |
+|---|---|
+| `APP_KEY` | Generated oleh `php artisan key:generate` |
+| `APP_URL` | URL aplikasi |
+| `DB_CONNECTION=pgsql` | Driver database |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Koneksi PostgreSQL |
+| `MIDTRANS_SERVER_KEY` | Server key Midtrans (wajib untuk pembayaran) |
+| `MIDTRANS_CLIENT_KEY` | Client key Midtrans |
+| `MIDTRANS_IS_PRODUCTION` | `false` untuk sandbox |
+| `RAJAONGKIR_API_KEY` | API key RajaOngkir (wajib untuk ongkir) |
+| `RAJAONGKIR_IS_PRODUCTION` | `false` untuk sandbox |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**Callback Midtrans** — daftarkan URL ini di dashboard Midtrans:
 
-## Code of Conduct
+```
+https://<domain-anda>/api/v1/payments/callback
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Endpoint ini **publik** (tanpa middleware auth); keabsahan notifikasi diverifikasi lewat `signature_key` (SHA-512).
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Dokumentasi API
 
-## License
+Project memakai [Scribe](https://scribe.knuckles.dev):
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan scribe:generate
+# lalu buka http://localhost:8000/docs
+```
+
+Sumber dokumentasi tersimpan di `.scribe/`.
+
+---
+
+## Testing
+
+```bash
+php artisan test
+```
+
+Test suite memakai [Pest](https://pestphp.com). Contoh saat ini:
+- `tests/Feature/EcommerceFlowTest.php`
+- `tests/Feature/ProductVariantUpdateTest.php`
+
+---
+
+## Struktur Project
+
+```
+app/
+├── Enums/                     # OrderStatus, PaymentStatus, UserStatus
+├── Http/
+│   ├── Controllers/Api/       # AuthController + V1/* (13 controller)
+│   ├── Requests/Auth/         # LoginRequest, RegisterRequest
+│   └── Resources/             # ProductResource
+├── Models/                    # 18 Eloquent model
+└── Services/                  # RajaongkirService, SettingsService
+
+routes/api.php                 # Semua endpoint /api/*
+database/migrations/           # 22 migrasi skema
+database/seeders/              # Data contoh
+```
+
+---
+
+## Kontribusi
+
+- `main` bersifat **protected** — jangan push langsung.
+- Gunakan branch `ai/<topik>` atau `feat/<topik>`, lalu ajukan Pull Request.
+- Jalankan `vendor/bin/pint` sebelum commit agar format kode konsisten.
+
+---
+
+## Lisensi
+
+MIT
