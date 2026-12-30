@@ -1,5 +1,6 @@
 <?php
 use App\Http\Controllers\Api\Auth\AuthController;
+use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ProductController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +20,11 @@ Route::prefix('v1')->group(function () {
     Route::get('/products/{slug}', [ProductController::class, 'show']);
     Route::get('/categories', [\App\Http\Controllers\Api\V1\CategoryController::class, 'index']);
     Route::get('/banners', [\App\Http\Controllers\Api\V1\BannerController::class, 'active']);
+
+    // Midtrans payment notification (webhook).
+    // MUST stay public: Midtrans calls it without a Sanctum token.
+    // Authenticity is verified in the controller with the SHA-512 signature_key.
+    Route::post('/payments/callback', [PaymentController::class, 'callback']);
 
     Route::middleware('auth:sanctum')->group(function () {
         // Categories Management (Admin)
@@ -74,6 +80,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/orders', [\App\Http\Controllers\Api\V1\OrderController::class, 'index']);
         Route::get('/orders/{id}', [\App\Http\Controllers\Api\V1\OrderController::class, 'show']);
         Route::post('/orders', [\App\Http\Controllers\Api\V1\OrderController::class, 'store']);
+
+        // Payments
+        Route::post('/payments/token', [PaymentController::class, 'getToken']);
 
         // Wishlist
         Route::get('/wishlist', [\App\Http\Controllers\Api\V1\WishlistController::class, 'index']);
