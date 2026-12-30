@@ -12,10 +12,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->validateCsrfTokens(except: [
-            'api/v1/payments/midtrans/callback'
+        // Alias guard admin: Usage ->middleware('admin') / ->middleware('admin:super_admin')
+        $middleware->alias([
+            'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
         ]);
-        
+
+        // Path CSRF-exempt sebelumnya salah (api/v1/payments/midtrans/callback -> tidak ada route-nya)
+        $middleware->validateCsrfTokens(except: [
+            'api/v1/payments/callback',
+        ]);
+
         $middleware->use([
             \Illuminate\Http\Middleware\HandleCors::class,
         ]);
