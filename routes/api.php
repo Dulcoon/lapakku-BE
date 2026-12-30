@@ -61,6 +61,15 @@ Route::prefix('v1')->group(function () {
         Route::get('/vouchers/{code}', [\App\Http\Controllers\Api\V1\VoucherController::class, 'show']);
         Route::post('/vouchers/apply', [\App\Http\Controllers\Api\V1\VoucherController::class, 'apply']);
 
+        // Wallet & Loyalty
+        Route::get('/wallet', [\App\Http\Controllers\Api\V1\WalletController::class, 'index']);
+        Route::post('/wallet/top-up', [\App\Http\Controllers\Api\V1\WalletController::class, 'topUp']);
+        Route::get('/wallet/transactions', [\App\Http\Controllers\Api\V1\WalletController::class, 'transactions']);
+        
+        Route::get('/loyalty-points', [\App\Http\Controllers\Api\V1\LoyaltyController::class, 'index']);
+        Route::get('/loyalty-points/history', [\App\Http\Controllers\Api\V1\LoyaltyController::class, 'history']);
+        Route::post('/loyalty-points/redeem', [\App\Http\Controllers\Api\V1\LoyaltyController::class, 'redeem']);
+
         // Orders
         Route::get('/orders', [\App\Http\Controllers\Api\V1\OrderController::class, 'index']);
         Route::get('/orders/{id}', [\App\Http\Controllers\Api\V1\OrderController::class, 'show']);
